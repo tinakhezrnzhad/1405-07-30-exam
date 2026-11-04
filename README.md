@@ -5,3 +5,5 @@ c) A list of users must be displayed; clicking on a specific user should reveal 
 d) A list of all invoices must be displayed on the application's main screen.
 
 Additionally, the project features a "Flet" user interface. Development was supported by resources such as GitHub, GeeksforGeeks, and Stock Overflow, alongside the official documentation for the "Flet" UI framework and SQLite (for writing database queries).
+
+Finally, I would like to thank my esteemed and kind professor for his strong advice against using artificial intelligence, except in cases of absolute necessity.
