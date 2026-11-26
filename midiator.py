@@ -147,6 +147,19 @@ def main(page:ft.Page):
     my_ui.set_final_factor_button_handler(handle_final_factor)
     # این خط تابع ثبت نهایی را به رابط کاربری میدهد 
     
+    def handle_delete(id):
+        db.delete(id)
+        
+        page.update()
+     
+    my_ui.set_delete_handler(handle_delete)  
+    
+    page.update() 
+    
+        
+    
+        
+    
     # def handle_show_reports():
     #     reports = db.get_reports()
     #     print("اره میشهه")

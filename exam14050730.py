@@ -51,7 +51,8 @@ class Store:
             psellingprice INTEGER,
             Profit INTEGER,
             pdate TEXT,
-            FOREIGN KEY (product_id) REFERENCES product(id)
+            is_delete TEXT,
+            FOREIGN KEY (product_id) REFERENCES product(id),
             FOREIGN KEY (user_id) REFERENCES user(id)
         )
         """)
@@ -72,11 +73,35 @@ class Store:
             psellingprice INTEGER,
             Profit INTEGER,
             pdate TEXT,
-            FOREIGN KEY (product_id) REFERENCES product(id)
+            is_delete TEXT DEFAULT '0',
+            FOREIGN KEY (product_id) REFERENCES product(id),
             FOREIGN KEY (user_id) REFERENCES user(id)
         )
         """)
         self.connection.commit()
+        
+    def delete(self, id):
+        try:
+            self.cursor.execute("""
+            UPDATE finalFactor SET is_delete="1" WHERE id=?                    
+            """ , (id,) )
+            self.connection.commit()
+            print("فاکتور با موفقیت حذف شد ")  
+        except Exception as e:
+            print(e)
+        
+    # def not_show_delete(self):
+    #     try:
+    #         self.cursor.execute("""
+    #         SELECT * FROM finalFactor WHERE is_delete=0                 
+    #         """ )
+    #         result = self.connection.commit()
+    #         print("فاکتور به غیر از مواردی که حذف شده اند همگی نوشته شده اند ")  
+            
+    #         return result
+    #     except Exception as e:
+    #         print(e)
+    #         return[]
 
     def add_product(self ,name, Qty, buyingprice, sellingprice , date):
         try:
@@ -93,7 +118,7 @@ class Store:
     
     def add_factor(self ,user_id , product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit ):
         self.cursor.execute("""
-        INSERT INTO firstFactor(user_id,product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit )
+        INSERT INTO firstFactor(user_id,product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit)
         VALUES (?, ?, ?, ? , ? , ? ,? , ? )
         """, (user_id,product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit ))
         
@@ -106,8 +131,8 @@ class Store:
     def add_final_factor(self):
         print("تابع فاکتور نهایی ایجاد شد ") 
         self.cursor.execute("""
-        INSERT INTO finalFactor(user_id,product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit )
-        SELECT user_id,product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit from firstFActor
+        INSERT INTO finalFactor(user_id,product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit ,is_delete)
+        SELECT user_id,product_id, pname, pQty, pbuyingprice, psellingprice, pdate , Profit , 0 FROM firstFActor
         """)        
     # برای متن یعنی برو از اول تا اخر اون متن را داخل دیتابیس ذخیره کن 
         self.connection.commit()
@@ -192,7 +217,7 @@ class Store:
         return ids[0] if ids else None
 
     def get_factor(self):
-        self.cursor.execute("SELECT * FROM finalFactor")
+        self.cursor.execute("SELECT * FROM finalFactor WHERE is_delete=0 ")
         return self.cursor.fetchall()
     
     def first_get_factor(self):

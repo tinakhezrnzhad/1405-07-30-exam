@@ -32,6 +32,8 @@ class UserInterface:
         self.factor_view_click = None   
         self.final_factor_handler = None
         self.add_final_factor_handler = None
+        self.delete_handler = None
+        
         
         # هندلر کلا مشخص میکنه با چه رویدادی مثل دکمه متن یا ... چه تابعی اجرا شود 
         # In general handlers are functions that 'handle' certain events that they are registered for
@@ -49,6 +51,7 @@ class UserInterface:
                 ft.DataColumn(label=ft.Text("قیمت خرید ")),
                 ft.DataColumn(label=ft.Text("سود")),
                 ft.DataColumn(label=ft.Text("تاریخ")),
+                ft.DataColumn(ft.Text("عملیات"))
             ],
             rows=[]
         )
@@ -105,9 +108,21 @@ class UserInterface:
                         ft.DataCell(ft.Text(str(reportt[6]))),
                         ft.DataCell(ft.Text(str(reportt[7]))),
                         ft.DataCell(ft.Text(str(reportt[8]))),
+                        ft.DataCell(
+                        ft.Row(
+                            [
+                            ft.IconButton(icon=ft.Icons.DELETE,tooltip="حذف", on_click=lambda e , reminder_id=reportt[0]: self.delete_click(reminder_id)),
+                            ]))
                         ] , 
                     )
             self.reports_view.rows.append(row) 
+     
+    # for deleting       
+    def delete_click(self, id):
+        self.delete_handler(id)
+  
+    def set_delete_handler(self, handler):
+        self.delete_handler = handler
             
     def refresh_reminders(self, reportts):
         # همه ی اطلاعات قبلی که اضافه شده بودند را پاک کن و اطلاعات جدید را وارد کن 
