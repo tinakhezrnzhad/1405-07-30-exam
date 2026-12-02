@@ -33,6 +33,7 @@ class UserInterface:
         self.final_factor_handler = None
         self.add_final_factor_handler = None
         self.delete_handler = None
+        self.delete_forever_handler = None
         
         
         # هندلر کلا مشخص میکنه با چه رویدادی مثل دکمه متن یا ... چه تابعی اجرا شود 
@@ -111,18 +112,63 @@ class UserInterface:
                         ft.DataCell(
                         ft.Row(
                             [
-                            ft.IconButton(icon=ft.Icons.DELETE,tooltip="حذف", on_click=lambda e , reminder_id=reportt[0]: self.delete_click(reminder_id)),
+                            ft.IconButton(
+                                icon=ft.Icons.DELETE if reportt[10]=="0" else ft.Icons.RESTORE ,
+                                tooltip="حذف" if reportt=="0" else "ریستور", 
+                                on_click=lambda e , reminder_id=reportt[0] , status= reportt[10]: 
+                                    self.delete_click(reminder_id  , status)),
+                            
+                            ft.IconButton(
+                               icon=ft.Icons.DELETE_FOREVER , tooltip="حذف دائم",
+                               on_click= lambda e , reminder_id=reportt[0]:
+                                   self.confirm_delete(reminder_id)
+                            )
+                    
                             ]))
                         ] , 
                     )
             self.reports_view.rows.append(row) 
      
     # for deleting       
-    def delete_click(self, id):
-        self.delete_handler(id)
+    def delete_click(self, id , status ):
+        self.delete_handler(id , status)
   
     def set_delete_handler(self, handler):
         self.delete_handler = handler
+        
+    def confirm_delete(self , id):
+        report_content = ft.Text("آیا از حذف دائمی آن اطمینان دارید ؟")
+        
+        dialog = ft.AlertDialog(
+            title_padding=ft.Padding.all(50),
+            title=ft.Text("تایید حذف "),
+                content=ft.Column(
+                [
+                    report_content
+                ],
+                tight=True,
+                scroll=ft.ScrollMode.AUTO,
+            ),  
+            
+            actions=[
+                ft.TextButton(
+                    "بله",
+                    on_click= lambda e : self.delete_forever(id)
+                ),
+                ft.TextButton(
+                    "خیر",
+                    on_click=lambda e: self.page.pop_dialog()
+                ),
+            ],   
+        )
+    
+        self.page.show_dialog(dialog)
+        
+    def delete_forever(self , id):
+        self.delete_forever_handler(id)
+    
+    def set_delete_forever_handler(self, handler):
+        self.delete_forever_handler = handler
             
     def refresh_reminders(self, reportts):
         # همه ی اطلاعات قبلی که اضافه شده بودند را پاک کن و اطلاعات جدید را وارد کن 
@@ -515,6 +561,7 @@ class UserInterface:
                 ft.DataColumn(label=ft.Text("قیمت خرید فاکتور")), 
                 ft.DataColumn(label=ft.Text("سود ")),  
                 ft.DataColumn(label=ft.Text("تاریخ")),
+                ft.DataColumn(label=ft.Text("عملیات")),
                 
             ] ,
             rows=[
@@ -529,6 +576,16 @@ class UserInterface:
                     ft.DataCell(ft.Text(str(re[6]))), 
                     ft.DataCell(ft.Text(str(re[7]))), 
                     ft.DataCell(ft.Text(str(re[8]))), 
+                    ft.DataCell(
+                    ft.Row(
+                        [
+                        ft.IconButton(
+                            icon=ft.Icons.ADD if re[9]=="0" else ft.Icons.SPELLCHECK ,
+                            tooltip="اضافه نشده به فاکتور نهایی" if re=="0" else "اضافه شده به فاکتور نهایی", 
+                            on_click=lambda e , reminder_id=re[0] , status= re[9]: 
+                                self.final_add_click(reminder_id  , status)),
+                
+                        ]))
                     ]
                 )
                 for re in finalReports
@@ -545,25 +602,19 @@ class UserInterface:
                 tight=True,
                 scroll=ft.ScrollMode.AUTO,
             ),  
-                
-            actions=[
-                ft.TextButton(
-                    "ثبت نهایی",
-                    on_click=self.final_factor_handler
-                    # و این دکمه وقتی  کلیک میشود تابعی که در هندلر نگه داری شده اجرا میشود 3
-                ),
-            ],   
 )
         
         self.page.show_dialog(dialog)
+        
+    def final_add_click(self , id , status):
+        self.add_final_factor_handler(id , status)
         
     def set_final_factor_button_handler(self , handler):
         # این تابع اون دستوراتی که باعث ثبت نهایی میشوند را نگه میداره2
         self.final_factor_handler = handler
         self.add_final_factor_handler = handler   
         print("تابع هندلر جددددیییید اجرا شد ")
-
-             
+     
             
     # def show_report(self , reports):
     #     for report in reports:

@@ -11,8 +11,11 @@ def main(page:ft.Page):
     get_user_id = db.user_id()
     my_ui.set_profit_handler(db.calculate_profit)
     reports = db.get_reports()
+    # ------------------------
+    # برای جدول اولین صفحه 
     reportts = db.get_factor()
     my_ui.report_view(reportts)
+    # --------------------------
     users = db.show_user()
     finalReports = db.first_get_factor()
 
@@ -32,9 +35,6 @@ def main(page:ft.Page):
             except Exception as err:
                 my_ui.set_message(f"خطایی رخ داد {err}",ft.Colors.RED)
         
-        reportts = db.get_factor()
-        print(len(reportts))
-        my_ui.refresh_reminders(reportts)
         page.update() # آپدیت صفحه
 
     my_ui.set_add_button_handler(handle_add_click)
@@ -82,6 +82,9 @@ def main(page:ft.Page):
 
             except Exception as err:
                 my_ui.set_message(f"خطا: {err}", ft.Colors.RED)
+            
+            reportts = db.get_factor()
+            my_ui.refresh_reminders(reportts)
 
         page.update()
 
@@ -138,8 +141,8 @@ def main(page:ft.Page):
     my_ui.set_factor_veiw_handler(handle_factor_view)
     
     
-    def handle_final_factor(e):
-        db.add_final_factor()
+    def handle_final_factor(id , status):
+        db.add_final_factor(id)
         db.final_qty()
         finalReports=db.first_get_factor()
         my_ui.show_factors_final_dialog(finalReports)
@@ -147,14 +150,25 @@ def main(page:ft.Page):
     my_ui.set_final_factor_button_handler(handle_final_factor)
     # این خط تابع ثبت نهایی را به رابط کاربری میدهد 
     
-    def handle_delete(id):
-        db.delete(id)
-        
+    def handle_delete(id , status):
+        if status=="0":
+            db.delete(id)
+        else:
+            db.restore(id)
         page.update()
+        
+    factor_views = db.get_factor()
+    my_ui.report_view(factor_views)
      
     my_ui.set_delete_handler(handle_delete)  
     
     page.update() 
+    
+    
+    def handle_delete_forever(id):
+       db.delete_forever(id)
+    my_ui.set_delete_forever_handler(handle_delete_forever) 
+    page.update()
     
         
     
